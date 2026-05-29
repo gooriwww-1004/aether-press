@@ -6,7 +6,7 @@ import Footer from '@/components/Footer';
 import AdBanner from '@/components/AdBanner';
 import MediaSection from '@/components/MediaSection';
 import ProductSection from '@/components/ProductSection';
-import SportsSection from '@/components/SportsSection';   // ← 추가
+import SportsSection from '@/components/SportsSection';
 import { createClient } from '@supabase/supabase-js';
 import { fetchPlaylistVideos } from '@/lib/youtube';
 
@@ -18,26 +18,32 @@ const supabase = createClient(
 export const revalidate = 3600;
 
 export default async function Home() {
+  // ── 뉴스 (is_published = true) ──────────────────
   const { data: newsPosts } = await supabase
     .from('posts')
     .select('id, title, summary, source_name, external_url, image_url')
     .eq('content_type', 'external_link')
+    .eq('is_published', true)
     .order('created_at', { ascending: false })
     .limit(6);
 
+  // ── 연재소설 (is_published = true) ──────────────
   const { data: aiPosts } = await supabase
     .from('posts')
-    .select('id, title, content, author_name, category')
+    .select('id, title, content, author_name, category, published_date')
     .eq('content_type', 'ai_created')
-    .order('created_at', { ascending: false })
+    .eq('is_published', true)
+    .order('scheduled_at', { ascending: false })
     .limit(4);
 
+  // ── 광고 ─────────────────────────────────────────
   const { data: adPosts } = await supabase
     .from('posts')
     .select('title, summary, ad_link_url, ad_sponsor')
     .eq('content_type', 'ad')
     .limit(5);
 
+  // ── 상품 ─────────────────────────────────────────
   const { data: products } = await supabase
     .from('products')
     .select('*')
@@ -58,7 +64,7 @@ export default async function Home() {
       <Header />
       <main className="w-full max-w-screen-xl px-4 md:px-8">
 
-        {/* 뉴스 - 2컬럼 */}
+        {/* 뉴스 */}
         <section id="news" className="mb-12">
           <h2 className="text-2xl font-black mb-8 border-b-2 border-black pb-2 inline-block tracking-tight">
             LATEST NEWS
@@ -77,15 +83,12 @@ export default async function Home() {
               ))}
             </div>
           ) : (
-            <EmptyState message="오늘의 뉴스를 수집 중입니다. 잠시 후 새로고침 해주세요." />
+            <EmptyState message="오늘의 AI 뉴스를 수집 중입니다. 잠시 후 새로고침 해주세요." />
           )}
         </section>
 
         <AdBanner ads={ads} variant="horizontal" />
-
-        {/* ── 스포츠 분석 섹션 (클라이언트 컴포넌트) ── */}
         <SportsSection />
-
         <MediaSection videos={videos} />
         <NovelSection data={aiPosts} />
         <AdBanner ads={ads} variant="horizontal" />
