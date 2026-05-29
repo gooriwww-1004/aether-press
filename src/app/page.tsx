@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import AdBanner from '@/components/AdBanner';
 import MediaSection from '@/components/MediaSection';
 import ProductSection from '@/components/ProductSection';
+import SportsSection from '@/components/SportsSection';   // ← 추가
 import { createClient } from '@supabase/supabase-js';
 import { fetchPlaylistVideos } from '@/lib/youtube';
 
@@ -15,11 +16,6 @@ const supabase = createClient(
 );
 
 export const revalidate = 3600;
-
-// ── 스포츠 허브 URL ──────────────────────────────────
-const SPORTS_HUB_URL  = 'https://millennium-sports.vercel.app';
-const BASEBALL_URL    = 'https://millennium-sports-qbty.vercel.app';
-const SOCCER_URL      = 'https://millennium-sports-soccer-sim.vercel.app';
 
 export default async function Home() {
   const { data: newsPosts } = await supabase
@@ -87,94 +83,8 @@ export default async function Home() {
 
         <AdBanner ads={ads} variant="horizontal" />
 
-        {/* ── 스포츠 분석 섹션 ───────────────────────── */}
-        <section id="sports" className="mb-12">
-          <h2 className="text-2xl font-black mb-8 border-b-2 border-black pb-2 inline-block tracking-tight">
-            SPORTS ANALYZER
-          </h2>
-
-          {/* 메인 허브 배너 */}
-          <a
-            href={SPORTS_HUB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block mb-6 overflow-hidden border border-gray-100 hover:border-gray-300 hover:shadow-lg transition-all duration-300"
-          >
-            <div
-              className="relative flex flex-col md:flex-row items-center justify-between px-8 py-10 gap-6"
-              style={{ background: 'linear-gradient(135deg, #08090f 0%, #181d2a 100%)' }}
-            >
-              {/* 배경 장식 */}
-              <div style={{
-                position: 'absolute', right: -60, top: -60,
-                width: 300, height: 300, borderRadius: '50%',
-                background: 'rgba(59,130,246,0.08)',
-                pointerEvents: 'none'
-              }}/>
-
-              <div>
-                <div className="flex items-center gap-3 mb-3">
-                  <span style={{
-                    fontSize: 10, letterSpacing: '3px', fontWeight: 700,
-                    color: '#3b82f6', textTransform: 'uppercase',
-                    fontFamily: 'monospace'
-                  }}>
-                    MILLENNIUM SESSION
-                  </span>
-                </div>
-                <h3 style={{
-                  fontSize: 28, fontWeight: 900, letterSpacing: '-0.5px',
-                  color: '#f1f5f9', lineHeight: 1.1, marginBottom: 8
-                }}>
-                  🏆 Sports Analyzer Hub
-                </h3>
-                <p style={{ fontSize: 13, color: '#94a3b8', lineHeight: 1.6 }}>
-                  KBO · MLB · K리그 · EPL 실시간 배당 분석<br/>
-                  포아송 & 음이항분포 5,000회 시뮬레이션 · EV 등급
-                </p>
-              </div>
-
-              <div style={{
-                flexShrink: 0,
-                padding: '12px 28px',
-                background: '#3b82f6',
-                color: '#fff',
-                borderRadius: 10,
-                fontSize: 13, fontWeight: 700,
-                letterSpacing: '0.5px',
-                transition: 'transform 0.2s',
-                whiteSpace: 'nowrap'
-              }}
-              onMouseEnter={e => (e.currentTarget.style.transform = 'scale(1.05)')}
-              onMouseLeave={e => (e.currentTarget.style.transform = 'scale(1)')}>
-                허브 바로가기 →
-              </div>
-            </div>
-          </a>
-
-          {/* 야구 + 축구 카드 2열 */}
-          <div className="grid md:grid-cols-2 gap-4">
-            <SportCard
-              href={BASEBALL_URL}
-              icon="⚾"
-              title="Baseball Analyzer"
-              subtitle="KBO · MLB · NPB"
-              desc="음이항분포 시뮬레이션 · 투수 ERA · 구장 특성 · 최근 3경기 폼"
-              accent="#3b82f6"
-              tag="KBO 실시간 배당 지원"
-            />
-            <SportCard
-              href={SOCCER_URL}
-              icon="⚽"
-              title="Soccer Analyzer"
-              subtitle="K리그 · EPL · 라리가 · 챔스"
-              desc="포아송 시뮬레이션 · xG 계산 · EV 등급 · 결장 가중치"
-              accent="#059669"
-              tag="유럽 리그 배당 지원"
-            />
-          </div>
-        </section>
-        {/* ── 스포츠 섹션 끝 ─────────────────────────── */}
+        {/* ── 스포츠 분석 섹션 (클라이언트 컴포넌트) ── */}
+        <SportsSection />
 
         <MediaSection videos={videos} />
         <NovelSection data={aiPosts} />
@@ -187,54 +97,7 @@ export default async function Home() {
   );
 }
 
-// ── 스포츠 개별 카드 ─────────────────────────────────
-const SportCard = ({
-  href, icon, title, subtitle, desc, accent, tag
-}: {
-  href: string; icon: string; title: string; subtitle: string;
-  desc: string; accent: string; tag: string;
-}) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="group block border border-gray-100 hover:border-gray-300 hover:shadow-md transition-all duration-200 overflow-hidden"
-  >
-    <div className="p-6" style={{ background: 'linear-gradient(135deg, #08090f 0%, #181d2a 100%)' }}>
-      <div className="flex items-start justify-between mb-4">
-        <span style={{ fontSize: 36 }}>{icon}</span>
-        <span style={{
-          fontSize: 9, letterSpacing: '1.5px', fontWeight: 700,
-          color: accent, textTransform: 'uppercase', fontFamily: 'monospace',
-          background: `${accent}20`, padding: '3px 8px', borderRadius: 5,
-          border: `1px solid ${accent}40`
-        }}>
-          {tag}
-        </span>
-      </div>
-      <h4 style={{
-        fontSize: 18, fontWeight: 900, color: '#f1f5f9',
-        letterSpacing: '-0.3px', marginBottom: 3
-      }}>{title}</h4>
-      <p style={{
-        fontSize: 11, color: accent, fontFamily: 'monospace',
-        marginBottom: 10, letterSpacing: '0.5px'
-      }}>{subtitle}</p>
-      <p style={{ fontSize: 12, color: '#94a3b8', lineHeight: 1.6 }}>{desc}</p>
-      <div style={{
-        marginTop: 16, paddingTop: 12,
-        borderTop: '1px solid rgba(255,255,255,0.06)',
-        fontSize: 10, color: accent, fontFamily: 'monospace',
-        fontWeight: 700, letterSpacing: '1px',
-        textTransform: 'uppercase'
-      }}>
-        분석 시작 →
-      </div>
-    </div>
-  </a>
-);
-
-// ── 기존 컴포넌트 유지 ───────────────────────────────
+// ── 뉴스 카드 ────────────────────────────────────────
 const NewsCard = ({
   source, title, summary, url, imageUrl,
 }: {
