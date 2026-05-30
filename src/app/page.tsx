@@ -7,6 +7,7 @@ import AdBanner from '@/components/AdBanner';
 import MediaSection from '@/components/MediaSection';
 import ProductSection from '@/components/ProductSection';
 import SportsSection from '@/components/SportsSection';
+import LiteratureSection from '@/components/LiteratureSection';
 import { createClient } from '@supabase/supabase-js';
 import { fetchPlaylistVideos } from '@/lib/youtube';
 
@@ -18,7 +19,6 @@ const supabase = createClient(
 export const revalidate = 3600;
 
 export default async function Home() {
-  // ── 뉴스 (is_published = true) ──────────────────
   const { data: newsPosts } = await supabase
     .from('posts')
     .select('id, title, summary, source_name, external_url, image_url')
@@ -27,7 +27,6 @@ export default async function Home() {
     .order('created_at', { ascending: false })
     .limit(6);
 
-  // ── 연재소설 (is_published = true) ──────────────
   const { data: aiPosts } = await supabase
     .from('posts')
     .select('id, title, content, author_name, category, published_date')
@@ -36,14 +35,12 @@ export default async function Home() {
     .order('scheduled_at', { ascending: false })
     .limit(4);
 
-  // ── 광고 ─────────────────────────────────────────
   const { data: adPosts } = await supabase
     .from('posts')
     .select('title, summary, ad_link_url, ad_sponsor')
     .eq('content_type', 'ad')
     .limit(5);
 
-  // ── 상품 ─────────────────────────────────────────
   const { data: products } = await supabase
     .from('products')
     .select('*')
@@ -90,6 +87,10 @@ export default async function Home() {
         <AdBanner ads={ads} variant="horizontal" />
         <SportsSection />
         <MediaSection videos={videos} />
+
+        {/* 에테르 문학 */}
+        <LiteratureSection />
+
         <NovelSection data={aiPosts} />
         <AdBanner ads={ads} variant="horizontal" />
         <ProductSection products={products} />
@@ -100,7 +101,6 @@ export default async function Home() {
   );
 }
 
-// ── 뉴스 카드 ────────────────────────────────────────
 const NewsCard = ({
   source, title, summary, url, imageUrl,
 }: {
