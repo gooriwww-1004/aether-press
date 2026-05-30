@@ -26,7 +26,6 @@ async function callGemini(prompt: string, maxTokens = 800, temperature = 0.85): 
   return data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
 }
 
-// 응답 파싱: "제목:" / "내용:" 구분자
 function parseField(text: string, key: string): string {
   const re = new RegExp(`${key}[:：]\\s*([\\s\\S]+?)(?=\\n(?:제목|내용|헤드라인|요약)[:：]|$)`);
   const match = text.match(re);
@@ -81,26 +80,29 @@ export async function generateLifestyle(theme: string) {
   };
 }
 
-// ── 뉴스 요약 ────────────────────────────────────
+// ── 뉴스 요약 — Gemini 없이 처리 (API 제한 방지) ──
 export async function summarizeNews(
   originalTitle: string,
   description: string,
   source: string
 ): Promise<{ title: string; summary: string }> {
-  const prompt = `당신은 에테르 프레스의 뉴스 편집 기자입니다.
-출처: ${source}
-원제목: ${originalTitle}
-내용: ${description.slice(0, 400)}
+  // HTML 태그 제거
+  const cleanDesc = description
+    .replace(/<[^>]+>/g, '')
+    .replace(/&[a-z]+;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
-반드시 아래 형식 그대로만 출력하세요.
+  // 제목 한국어 정리 (특수문자 제거)
+  const cleanTitle = originalTitle
+    .replace(/&[a-z]+;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60);
 
-헤드라인: [한국어 헤드라인 30자 이내]
-요약: [핵심 사실 2~3문장 100자 이내]`;
-
-  const raw = await callGemini(prompt, 300, 0.7);
   return {
-    title:   parseField(raw, '헤드라인') || originalTitle.slice(0, 60),
-    summary: parseField(raw, '요약')     || description.slice(0, 150),
+    title:   cleanTitle || '뉴스',
+    summary: cleanDesc.slice(0, 200) || cleanTitle,
   };
 }
 

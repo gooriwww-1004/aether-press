@@ -1,12 +1,8 @@
 {
   "crons": [
     {
-      "path": "/api/cron/news",
+      "path": "/api/cron",
       "schedule": "0 23 * * *"
-    },
-    {
-      "path": "/api/cron/publish",
-      "schedule": "0 0 * * *"
     }
   ]
 }
