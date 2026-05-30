@@ -40,6 +40,7 @@ export async function GET(req: NextRequest) {
           external_url:   item.link,
           image_url:      item.imageUrl || null, // ✅ OG 이미지 저장
           published_date: today,
+          is_published:   true,
         });
 
         if (error) {
@@ -61,14 +62,14 @@ export async function GET(req: NextRequest) {
     const { sf: sfTheme, life: lifeTheme } = getTodayThemes();
 
     const novel = await generateNovel(sfTheme);
-    const { error: e1 } = await supabaseAdmin.from('posts').insert({ ...novel, published_date: today });
+    const { error: e1 } = await supabaseAdmin.from('posts').insert({ ...novel, published_date: today, is_published: true });
     if (e1) results.errors.push(`Novel insert: ${e1.message}`);
     else results.creative++;
 
     await sleep(300);
 
     const lifestyle = await generateLifestyle(lifeTheme);
-    const { error: e2 } = await supabaseAdmin.from('posts').insert({ ...lifestyle, published_date: today });
+    const { error: e2 } = await supabaseAdmin.from('posts').insert({ ...lifestyle, published_date: today, is_published: true });
     if (e2) results.errors.push(`Lifestyle insert: ${e2.message}`);
     else results.creative++;
 
