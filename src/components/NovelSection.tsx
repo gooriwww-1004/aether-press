@@ -42,7 +42,7 @@ export default function NovelSection({ data }: { data: Post[] | null }) {
 }
 
 const NovelCard = ({ post }: { post: Post }) => {
-  const preview = post.content?.slice(0, 200) + '…' ?? '';
+  const preview = (post.content?.slice(0, 200) ?? '') + '…';
 
   return (
     <div className="group flex flex-col border border-gray-100 hover:border-gray-300 transition-all duration-200 bg-white hover:shadow-md p-6">
