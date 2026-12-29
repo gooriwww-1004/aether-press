@@ -44,11 +44,13 @@ export default function Header() {
         </div>
 
         {/* 네비게이션 */}
-        <nav className="flex justify-center gap-8 md:gap-12 py-3 font-black text-[10px] tracking-[0.4em] text-gray-600">
-          <a href="#news"     className="hover:text-black transition-colors border-b border-transparent hover:border-black pb-0.5">NEWS</a>
-          <a href="#trending" className="hover:text-black transition-colors border-b border-transparent hover:border-black pb-0.5">MUSIC</a>
-          <a href="#creative" className="hover:text-black transition-colors border-b border-transparent hover:border-black pb-0.5">CREATIVE</a>
-          <a href="#shop"     className="hover:text-black transition-colors border-b border-transparent hover:border-black pb-0.5">SHOP</a>
+        <nav className="flex flex-wrap justify-center gap-6 md:gap-10 py-3 font-black text-[10px] tracking-[0.4em] text-gray-600">
+          <a href="/#news"     className="hover:text-black transition-colors border-b border-transparent hover:border-black pb-0.5">NEWS</a>
+          <a href="/#trending" className="hover:text-black transition-colors border-b border-transparent hover:border-black pb-0.5">MUSIC</a>
+          <a href="/#creative" className="hover:text-black transition-colors border-b border-transparent hover:border-black pb-0.5">CREATIVE</a>
+          <a href="/#shop"     className="hover:text-black transition-colors border-b border-transparent hover:border-black pb-0.5">SHOP</a>
+          <a href="/research" className="hover:text-black transition-colors border-b border-transparent hover:border-black pb-0.5">RESEARCH</a>
+          <a href="/collection" className="hover:text-black transition-colors border-b border-transparent hover:border-black pb-0.5">COLLECTION</a>
           <a href="https://queenofboard.vercel.app/board" target="_blank" rel="noopener noreferrer"
              className="hover:text-black transition-colors border-b border-transparent hover:border-black pb-0.5">
             COMMUNITY
